@@ -1,0 +1,80 @@
+name: Windows release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      RELEASE_TAG: ${{ github.ref_name }}
+      NUMBA_CACHE_DIR: ${{ runner.temp }}\aqua2-numba
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: '*requirements*.lock'
+      - name: Install locked build dependencies and native extensions
+        run: |
+          python -m pip install -r requirements-runtime.lock -r requirements-build.lock
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip install -e . --no-build-isolation --no-deps
+      - name: Test source
+        run: python -m unittest discover -s tests
+      - name: Build portable application
+        run: python -m PyInstaller --noconfirm --clean packaging/AQuA2.spec
+      - name: Verify relocated application with a fresh cache
+        run: |
+          $verifyRoot = Join-Path $env:RUNNER_TEMP 'AQuA2 verification space'
+          python packaging/release_windows.py prepare $verifyRoot
+          $appRoot = Join-Path $verifyRoot 'AQuA2 portable'
+          Copy-Item -LiteralPath dist/AQuA2-portable -Destination $appRoot -Recurse
+          $env:NUMBA_CACHE_DIR = Join-Path $verifyRoot 'fresh-cache'
+          Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+          Remove-Item Env:PYTHONHOME -ErrorAction SilentlyContinue
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\Wbem"
+          $process = Start-Process -FilePath (Join-Path $appRoot 'AQuA2.exe') -ArgumentList '--verify',('"'+(Join-Path $verifyRoot 'verify.json')+'"') -PassThru -WindowStyle Hidden
+          if (-not $process.WaitForExit(600000)) { Stop-Process -Id $process.Id; throw 'Verification timed out' }
+          $report = Get-Content -LiteralPath (Join-Path $verifyRoot 'report/verification.json') -Raw | ConvertFrom-Json
+          if ($process.ExitCode -ne 0 -or -not $report.passed) { $report | ConvertTo-Json -Depth 10; throw 'Frozen application verification failed' }
+      - name: Package and validate release assets
+        run: python packaging/release_windows.py package $env:RELEASE_TAG dist/AQuA2-portable artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-assets
+          path: artifacts/*
+      - name: Publish prerelease
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const tag = process.env.RELEASE_TAG;
+            const {owner, repo} = context.repo;
+            let release;
+            try { release = (await github.rest.repos.getReleaseByTag({owner, repo, tag})).data; }
+            catch (e) { if (e.status !== 404) throw e; }
+            if (release) throw new Error('Release already exists; refusing to overwrite assets');
+            release = (await github.rest.repos.createRelease({owner, repo, tag_name: tag,
+              name: `AQuA2 Portable ${tag}`, draft: true, prerelease: tag.includes('-'),
+              body: 'Fix GUI/batch consistency, baseline boundaries, and CFU preset handling.\n\nWindows x64 portable; no MATLAB or separate Python installation required.'})).data;
+            for (const name of fs.readdirSync('artifacts')) {
+              await github.rest.repos.uploadReleaseAsset({owner, repo, release_id: release.id,
+                name, data: fs.readFileSync(path.join('artifacts', name))});
+            }
+            await github.rest.repos.updateRelease({owner, repo, release_id: release.id, draft: false});

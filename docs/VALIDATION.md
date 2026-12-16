@@ -1,4 +1,12 @@
-# Validation — v0.1.0-rc1
+# Validation — v0.1.0-rc2
+
+- Windows x64 source suite: 186 tests run, 149 passed, 37 skipped for optional MATLAB-reference fixtures.
+- Relocated frozen application verified in a path with spaces and non-ASCII characters, with a fresh Numba cache and Python/MATLAB removed from PATH.
+- Synthetic 60-frame recording: source and EXE produced identical event-index and dF/F hashes (1 event). Save/reopen and exports passed.
+- Native kernels and real Numba nopython compilation passed. 2D and 3D display used a separate GPU process on NVIDIA RTX 4070 SUPER; volume rotation changed the rendered image.
+- No experimental data, verification outputs or caches are included in release assets. This is a preview; the scientific coverage limits below still apply.
+
+## Previous validation — v0.1.0-rc1
 
 Validated locally on Windows x64 with NVIDIA RTX 4070 SUPER. No experimental dataset or result output is shipped.
 

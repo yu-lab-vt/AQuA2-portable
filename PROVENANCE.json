@@ -2,16 +2,16 @@
   "upstream": "https://github.com/yu-lab-vt/AQuA2",
   "base_commit": "4c1a8e6261436f1c7df2768eded31407ab02944b",
   "export": "Python implementation + required C++ kernels/numeric resource tables only",
-  "version": "0.1.0rc1",
+  "version": "0.1.0rc2",
   "license_review": "GPL-3.0-only explicitly authorized by upstream laboratory maintainer on 2026-11-11",
   "portable_source_files": [
     {
       "path": "src/aqua2/__init__.py",
-      "sha256": "9c29deb6f2e1816d1bb950deef6cfe774382929cdc74e84903019bd5bf8a390e"
+      "sha256": "f90bf99dcc16ed8e8785d47723e2cac516832842d1fb8fe79adf100c111480d8"
     },
     {
       "path": "src/aqua2/__main__.py",
-      "sha256": "18c9f44acba867845acea900271db7d9e5c569ba7d081863fdded90ff9a4ac85"
+      "sha256": "15518ae04d1e38032d54d8b24a83fa5ffd22eb8493f42fb9d5eb16afc63754b7"
     },
     {
       "path": "src/aqua2/act.py",
@@ -23,7 +23,7 @@
     },
     {
       "path": "src/aqua2/cfu.py",
-      "sha256": "88dee61f5ddfd32361dca1389dbb69f68ca7cf4d4f13a98b327dcda31fa5ff35"
+      "sha256": "cc7496bf1216d6acc71051850e4c147b6ff9e4b0864104d14fd4d6e5d29ca10c"
     },
     {
       "path": "src/aqua2/cfu_dependency.py",
@@ -31,11 +31,11 @@
     },
     {
       "path": "src/aqua2/cfu_merge.py",
-      "sha256": "53a543e6e5cb5ffbe03c9b209f9fdb4b8315181b9e18b8b71ef2ca4972d8b3bb"
+      "sha256": "faa54467820c3c58b65fc9002e1e8ca25c6ab61eec576504bac86e82405664c5"
     },
     {
       "path": "src/aqua2/cfu_parity.py",
-      "sha256": "6ae5a7f7a0b048b73f4fa353764be7b06253c2cc8c583dc757ec7b6cb666c8c4"
+      "sha256": "d78834e00957f1deec911552253481aef3b4378be1d4aae5f29cd8feb970e71a"
     },
     {
       "path": "src/aqua2/cfu_spatial.py",
@@ -55,7 +55,7 @@
     },
     {
       "path": "src/aqua2/config.py",
-      "sha256": "7b13dfb2db8bcc11be3a60659e9499bb681f69283f1b4e2672e561b7b4df1af7"
+      "sha256": "75c261f8e5edd2f49fb944a83d189cf074eefc599d960216136320dba2d79878"
     },
     {
       "path": "src/aqua2/data/disk-footprints-r2024b.mat",
@@ -95,7 +95,7 @@
     },
     {
       "path": "src/aqua2/fea.py",
-      "sha256": "b4177dfdde1b39b8d9c5ba5b2ef47e7e321c04c32cb9805151e66723a9cfb917"
+      "sha256": "33a062f85ccccb07092f56389a8cdf1fbc56616bcd544a92e52656bf1fda4b95"
     },
     {
       "path": "src/aqua2/fea_geometry.py",
@@ -119,7 +119,7 @@
     },
     {
       "path": "src/aqua2/glo.py",
-      "sha256": "f16a34a1484e361ca918a156ffb5d225d5535bccd615e09107c177142e6760dc"
+      "sha256": "7121a1dfd8abdc10d27cd42754ba40bb98624121e86447c7d52859ed4fcf9d6d"
     },
     {
       "path": "src/aqua2/input_formats.py",
@@ -143,7 +143,7 @@
     },
     {
       "path": "src/aqua2/pipeline.py",
-      "sha256": "45c3259b1bad2ddb82f1d63d467b2c67422d3e4693b68217197ad381d35199b0"
+      "sha256": "026032467716c1a4d412eb109e20988a8badefdeb736a0d196052b03bb1859f8"
     },
     {
       "path": "src/aqua2/portable.py",
@@ -155,7 +155,7 @@
     },
     {
       "path": "src/aqua2/pre.py",
-      "sha256": "4458f7e2e822bbdbf0d6c675452d8da460641e756a119b83ba80a1965cdb01ac"
+      "sha256": "73410c6d5836c2801e1500e41086f0f2e4e6c18d0210f0ee6905572f60fcd897"
     },
     {
       "path": "src/aqua2/project.py",
@@ -255,7 +255,7 @@
     },
     {
       "path": "src/aqua2/viewer_step_forms.py",
-      "sha256": "3234d43fc5285ac1d6b7e2096271db1661917d3790f0636c793ecb225eea01a3"
+      "sha256": "4465ab3dec6e30723a23cfe7d8c7b5993ecf0f6d858f5a2063a3d106b8fad2fa"
     },
     {
       "path": "src/aqua2/viewer_steps.py",
@@ -287,11 +287,11 @@
     },
     {
       "path": "src/aqua2/workflow.py",
-      "sha256": "4d1ddad38018732b913dae103226446d40639e5eb88c37d7f6e83e643517c1b9"
+      "sha256": "34137e88c866e5a2bbcf7404eac29ffc45f143d909906c1437cbc60a90894cef"
     },
     {
       "path": "src/aqua2/workflow_steps.py",
-      "sha256": "1535dcf2fc7ad8dd11fbf1c7cc184438413be3fdee01148f7e4baa6e172210d1"
+      "sha256": "3dee072f2e02fd708910d9aa7158cbfb316816295bd68502572106ab55be8c0c"
     },
     {
       "path": "native/bridge.cpp",
@@ -311,7 +311,7 @@
     },
     {
       "path": "native/vendor/LICENSE",
-      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+      "sha256": "189b1af95d661151e054cea10c91b3d754e4de4d3fecfb074c1fb29476f7167b"
     },
     {
       "path": "native/vendor/types_BILCO.h",
@@ -335,7 +335,15 @@
     },
     {
       "path": "packaging/version.txt",
-      "sha256": "a2b67886d88c0a56364e720ba2805f2bc107d403c5c2b6861ab0fd5d83612873"
+      "sha256": "d4191bcba69059cc7fada8fef8f5ad6110eb02e3ad317fc4d9c99d67ea0e1988"
+    },
+    {
+      "path": "packaging/release_windows.py",
+      "sha256": "d5e7dd6749008ea29c33144ac0b0477af8530740b24e583677ec673cac4eab84"
+    },
+    {
+      "path": ".github/workflows/release.yml",
+      "sha256": "c0e3934d15d36528981dc841da27f8d77b6be93cea181e3d4dc78e5f3f19c8b5"
     }
   ],
   "license": "GPL-3.0-only",

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "aqua2"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "AQuA2 Portable event detection, CFU analysis and GPU visualization"
 requires-python = ">=3.12"
 license = "GPL-3.0-only"

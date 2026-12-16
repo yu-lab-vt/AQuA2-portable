@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.0-rc2 — 2026-12-16
+
+- Align GUI and batch preprocessing and parameter handling.
+- Fix baseline lookup boundaries and short-recording calculations.
+- Preserve CFU presets and fix global features without spatial segmentation.
+
 ## 0.1.0-rc1 — 2026-11-11
 
 First unofficial preview of AQuA2 Portable, based on Python.
