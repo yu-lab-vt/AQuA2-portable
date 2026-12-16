@@ -7,7 +7,7 @@ from .config import read_preset
 from .project import Project,new_project
 from .project_io import materialize
 from .detection import detect_from_stage3,detection_mat_payload
-from .cfu import run_cfu,cfu_mat_payload,default_options
+from .cfu import run_cfu,cfu_mat_payload
 from .io import read_mat
 
 
@@ -62,7 +62,7 @@ def run_workflow(source,output=None,config=None,*,resume=False,overwrite=False,p
         if progress:progress(dict(stage=stage,detail=str(detail),done=done,total=total))
     emit('input','Checking source and parameters');identity=_file_identity(source)
     parameters=config.get('parameters') or Path(__file__).with_name('data')/'parameters_for_batch.csv'
-    options=None if config.get('saved_result') and not config.get('parameters') else read_preset(parameters,int(config.get('preset',1)))
+    options=None if config.get('saved_result') and not config.get('parameters') else read_preset(parameters,int(config.get('preset',1)),include_cfu=True)
     if config.get('options'):options={**dict(options or {}),**scalar_options(config['options'])}
     frames=config.get('frames');frames=slice(*frames) if frames is not None and not isinstance(frames,slice) else frames
     emit('preprocessing','Running')
@@ -83,8 +83,8 @@ def run_workflow(source,output=None,config=None,*,resume=False,overwrite=False,p
         if f'datOrg{ch}' in stage3:movies[f'channel{ch}']={'working':stage3[f'datOrg{ch}'],'stored':stored_intensities(stage3[f'datOrg{ch}'],opts,ch),'dF':stage3[f'dF{ch}']}
     cfus=None
     if config.get('with_cfu',True):
-        from .config import read_parameter_bundle
-        emit('cfu','Running');settings=config.get('cfu_settings') or read_parameter_bundle(parameters,int(config.get('preset',1)))[1]
+        from .cfu import options_from_detection
+        emit('cfu','Running');settings=config.get('cfu_settings') or options_from_detection(opts)
         if config.get('cfu_options'):
             path=Path(config['cfu_options']);settings=json.loads(path.read_text(encoding='utf-8')) if path.suffix.lower()=='.json' else read_mat(path,['cfuOpts'])['cfuOpts']
         arrays=[];events=[];peaks=[]
@@ -137,7 +137,7 @@ def recompute_cfu(path,settings=None,*,progress=None,save=False):
         if not features:raise ValueError('Extract event features before CFU detection')
         arrays.append(np.asarray(project.movie(channel)));events.append(project.events(channel))
         peaks.append(np.asarray(features['fts']['curve'].get('dffMaxFrame',[])).ravel()-1)
-    result=run_cfu(arrays,events,project.opts,peaks,settings or default_options(),progress=progress)
+    result=run_cfu(arrays,events,project.opts,peaks,settings,progress=progress)
     project.data['stages']['cfu']=cfu_mat_payload(result);project._cache.clear();project.data['history'].append({'action':'recompute_cfu'})
     return project.save() if save else project
 

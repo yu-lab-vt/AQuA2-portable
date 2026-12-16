@@ -135,7 +135,8 @@ def preprocess(source, options=None, source2=None, *, variable=None, spatial_mas
                 two = correction(two)
         elif bleaching != 1:
             raise ValueError("Bleaching mode must be 1, 2 or 3")
-        if gui_median and opts.get("medSmo",0) > 0:
+        # Retain gui_median as a compatible argument; medSmo controls both entry points.
+        if opts.get("medSmo",0) > 0:
             one,opts["minValueDat1"],opts["maxValueDat1"] = median_correct(
                 one,opts["medSmo"],opts["minValueDat1"],opts["maxValueDat1"])
             if two is not None:

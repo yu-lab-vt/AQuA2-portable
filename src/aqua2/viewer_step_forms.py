@@ -7,7 +7,7 @@ from .viewer_steps import (PREPROCESS_FIELDS,DETECTION_FIELDS,DETECTION_FLAGS,FI
                            PRIMARY_PREPROCESS,PRIMARY_DETECTION,validated)
 from .pipeline import scalar_options
 from .config import read_parameter_bundle
-from .cfu import default_options
+from .cfu import options_from_detection
 from .workflow_steps import can_detect,phase
 
 DEFAULT_PARAMETERS=Path(__file__).with_name('data')/'parameters_for_batch.csv'
@@ -61,12 +61,15 @@ class StepForms:
         button.configure(text=('▶' if expanded else '▼')+' Advanced')
 
     def apply_parameters(self,options,settings):
+        self.detection_defaults={key:options.get(key,value) for key,value in FIXED_DETECTION_FLAGS.items()}
         for key,var in self.values.items():var.set(str(options.get(key,self.defaults[key])))
         for key,label,default in DETECTION_FLAGS:self.flags[key].set(bool(options.get(key,default)))
         self.set_cfu(settings)
 
     def load(self,project,operation=None):
-        self.project=project;opts=project.opts;self.cfu.set_dual_channel('channel2' in project.channels)
+        self.project=project;opts=project.opts
+        self.detection_defaults={key:opts.get(key,value) for key,value in FIXED_DETECTION_FLAGS.items()}
+        self.cfu.set_dual_channel('channel2' in project.channels)
         partial=operation in ('preprocess','detect','cfu')
         keys={key for key,*_ in (PREPROCESS_FIELDS if operation=='preprocess' else DETECTION_FIELDS)} if partial else set(self.values)
         if operation=='cfu':keys=set()
@@ -74,7 +77,7 @@ class StepForms:
             if key in keys:var.set(str(opts.get(key,self.defaults[key])))
         if not partial or operation=='detect':
             for key,label,default in DETECTION_FLAGS:self.flags[key].set(bool(opts.get(key,default)))
-        settings=project.data['stages'].get('cfu',{}).get('cfuOpts') or project.data.get('config',{}).get('cfu_settings') or default_options()
+        settings=project.data['stages'].get('cfu',{}).get('cfuOpts') or project.data.get('config',{}).get('cfu_settings') or options_from_detection(opts)
         if not partial or operation=='cfu':self.set_cfu(settings)
         self.tabs.select({'input':0,'preprocess':1,'detection':2,'cfu':2}[phase(project)]);self.update()
 
@@ -88,7 +91,7 @@ class StepForms:
         if operation=='cfu':return self.cfu.get()
         fields=PREPROCESS_FIELDS if operation=='preprocess' else DETECTION_FIELDS
         result=validated({key:self.values[key].get() for key,*_ in fields},fields)
-        if operation=='detect':result.update(FIXED_DETECTION_FLAGS);result.update({key:var.get() for key,var in self.flags.items()})
+        if operation=='detect':result.update(self.detection_defaults);result.update({key:var.get() for key,var in self.flags.items()})
         return result
 
     def update(self,busy=False):

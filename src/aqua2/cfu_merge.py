@@ -13,6 +13,7 @@ def moving_mean(curve,window):
 
 
 def calculate_dff(curve,window,cut):
+    cut=min(cut,len(curve))
     smooth=moving_mean(curve,window);n=len(curve);step=int(matlab_round(.5*cut));segments=max(1,int(np.ceil(n/step))-1);baseline=np.zeros(n)
     for i in range(segments):
         first=i*step;last=min(n,first+int(cut)+1);frame=first+int(np.argmin(smooth[first:last]));value=smooth[frame]

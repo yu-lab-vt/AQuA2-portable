@@ -17,6 +17,23 @@ def default_options():
         'cfuAnalysis':dict(maxDist=10,shift=0),'cfuGroup':dict(pValueThr=1e-5,cfuNumThr=3)}
 
 
+def options_from_detection(options, overrides=None):
+    """Use saved detection presets for both channels; explicit CFU settings win."""
+    settings = default_options()
+    opts = scalar_options(options)
+    for key in ('overlapThr', 'minNumEvt', 'minimumCurveCorrelation'):
+        value = opts.get(key)
+        if value is None or not np.isfinite(value):
+            continue
+        for channel in (1, 2):
+            target = key if key == 'minimumCurveCorrelation' and channel == 1 else key + str(channel)
+            settings['cfuDetect'][target] = value
+    if overrides is not None:
+        for group, values in overrides.items():
+            settings.setdefault(group, {}).update(scalar_options(values))
+    return settings
+
+
 def frequency_statistics(peaks,seconds_per_frame):
     peaks=np.asarray(peaks);dt=np.diff(np.sort(peaks))*seconds_per_frame;dt=dt[dt>0]
     frequency=0.;method='N/A';peak80=np.nan
@@ -46,7 +63,7 @@ def rising_time(curve,start,end,occupied,thresholds=(.4,.5,.6)):
 
 
 def detect_channel(movie,events,options,cfu_options=None,*,channel=1,peak_frames=None,progress=None,return_stages=False):
-    opts=scalar_options(options);settings=default_options() if cfu_options is None else cfu_options
+    opts=scalar_options(options);settings=options_from_detection(opts,cfu_options)
     settings={k:scalar_options(v) for k,v in settings.items()};shape=movie.shape
     events=[np.asarray(e,np.int64).ravel() for e in events]
     if len(shape)!=4:raise ValueError('CFU movie must use HWLT axes')
@@ -87,7 +104,7 @@ def analyze(info1,info2=(),options=None,progress=None):
 
 
 def run_cfu(movies,events,options,peak_frames,cfu_options=None,*,progress=None):
-    settings=default_options() if cfu_options is None else cfu_options;infos=[]
+    settings=options_from_detection(options,cfu_options);infos=[]
     if len(movies)!=len(events) or len(movies)!=len(peak_frames) or len(movies) not in (1,2):raise ValueError('Provide one or two corresponding movie/event/peak-frame channels')
     for i,(movie,evts,peaks) in enumerate(zip(movies,events,peak_frames)):
         infos.append(detect_channel(movie,evts,options,settings,channel=i+1,peak_frames=peaks,progress=progress))
@@ -100,7 +117,7 @@ def cfu_from_saved_result(path,cfu_options=None,*,progress=None):
     """Use saved datOrg intensities directly; no re-normalization or crop."""
     from .io import read_mat,read_saved_dat_org
     opts=read_mat(path,['res/opts'])['res/opts'];channels=1 if bool(opts['singleChannel'].item()) else 2;infos=[]
-    settings=default_options() if cfu_options is None else cfu_options
+    settings=options_from_detection(opts,cfu_options)
     for channel in range(1,channels+1):
         selected=read_mat(path,[f'res/evt{channel}',f'res/fts{channel}/curve/dffMaxFrame'])
         evts=[np.asarray(p,np.int64).ravel()-1 for p in selected[f'res/evt{channel}'].ravel(order='F')]

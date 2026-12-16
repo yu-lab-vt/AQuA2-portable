@@ -19,14 +19,18 @@ def gaussian_xy(data, sigma):
 
 
 def median_correct(data, radius, minimum, maximum):
-    """Extracted GUI median step; batch default omits it. Validation: step 9."""
+    """Apply per-slice median filtering and preserve the intensity scale."""
     if radius < 0 or int(radius) != radius:
         raise ValueError("Median radius must be a nonnegative integer")
+    if radius == 0:
+        return np.array(data, copy=True, order="F"), minimum, maximum
     size = int(radius)*2+1
     filtered = ndimage.median_filter(data,size=(size,size,1,1),mode="constant",cval=0)
     low,high = np.nanmin(filtered),np.nanmax(filtered)
-    with np.errstate(invalid="ignore",divide="ignore"):
+    if high > low:
         filtered = (filtered-low)/(high-low)
+    else:
+        filtered = np.zeros_like(filtered)
     return filtered,minimum+(maximum-minimum)*low,minimum+(maximum-minimum)*high
 
 
@@ -128,12 +132,16 @@ def _bias_table(path):
 
 
 def obtain_bias(window, cut, table_path=None):
-    if window > cut:
-        return 0.0
     if table_path is None:
         table_path = Path(__file__).with_name("data") / "F0_biasMatrix.mat"
     table = _bias_table(str(table_path))
     windows, cuts = table["windowSizes"].ravel(), table["cuts"].ravel()
+    if not np.isfinite(window) or not np.isfinite(cut) or window < windows[0] or cut < cuts[0]:
+        raise ValueError("Baseline window and segment length must be finite and at least 1")
+    if window > cut:
+        return 0.0
+    if window > windows[-1] or cut > cuts[-1]:
+        raise ValueError(f"Bias table supports windows up to {windows[-1]:g} and segment lengths up to {cuts[-1]:g}")
     ix = np.flatnonzero(window >= windows)
     iy = np.flatnonzero(cut >= cuts)
     if not len(ix) or not len(iy):
@@ -141,10 +149,8 @@ def obtain_bias(window, cut, table_path=None):
     i, j = ix[-1], iy[-1]
     i1 = i if i == len(windows)-1 or windows[i] == window else i+1
     j1 = j if j == len(cuts)-1 or cuts[j] == cut else j+1
-    if j+1 == len(cuts):
-        raise ValueError("MATLAB obtainBias accesses cuts(j+1) beyond the table at this cut")
     b0, b1 = np.nanmean(table["biasMatrix"][[i, i1], j]), np.nanmean(table["biasMatrix"][[i, i1], j1])
-    return float(b1 if np.isnan(b0) else b0 + (b1-b0)/(cuts[j+1]-cuts[j])*(cut-cuts[j]))
+    return float(b1 if np.isnan(b0) or j == len(cuts)-1 else b0 + (b1-b0)/(cuts[j+1]-cuts[j])*(cut-cuts[j]))
 
 
 def variance_bins(baseline, variance):
@@ -287,14 +293,14 @@ def baseline_remove_and_noise_estimation(original, options, spatial_mask=None, c
     sigma = float(opts["smoXY"])
     if progress:progress("Spatial Smoothing")
     smoothed = gaussian_xy(original,sigma)
-    opts["cut"] = min(int(opts["cut"]),original.shape[3])
-    baseline = baseline_linear_estimate(smoothed,opts["cut"],int(opts["movAvgWin"]),progress=progress)
+    cut = min(int(opts["cut"]),original.shape[3])
+    baseline = baseline_linear_estimate(smoothed,cut,int(opts["movAvgWin"]),progress=progress)
     if progress:progress("Baseline projection")
     projection = np.mean(baseline,axis=3)
     if progress:progress("Estimating noise and variance")
     std_raw,std_smooth,temporal_variance,correction = noise_estimation(projection,original,smoothed,sigma,mask)
     if progress:progress("Baseline correction and dF")
-    bias = obtain_bias(int(opts["movAvgWin"]),opts["cut"])
+    bias = obtain_bias(int(opts["movAvgWin"]),cut)
     # MATLAB mixed single/double arithmetic preserves the single data operand.
     adjustment = (np.array(bias,dtype=std_smooth.dtype)*std_smooth).astype(np.float32)
     baseline -= adjustment[:,:,:,None]

@@ -14,6 +14,7 @@ DOUBLE=Tolerance(atol=128*np.finfo(float).eps,rtol=1024*np.finfo(float).eps)
 
 
 def _anchors(curve,window,cut):
+    cut=min(cut,len(curve))
     smooth=moving_mean(curve,window);step=int(matlab_round(.5*cut));n=len(curve)
     return np.array([i*step+np.argmin(smooth[i*step:min(n,i*step+int(cut)+1)]) for i in range(max(1,int(np.ceil(n/step))-1))])
 
@@ -62,7 +63,7 @@ def compare_cfu(reference,actual,window,cut):
             e=1e-4;bx=(x-df*e)/(1+df);by=(y-dy*e)/(1+dy)
             # With identical knots: min/movmean/interpolation are 1-Lipschitz;
             # the RMS first-difference noise changes by at most sqrt(2)*delta.
-            baseline_limit=delta*(1+abs(obtain_bias(window,cut))*np.sqrt(2))+512*np.finfo(float).eps*np.maximum(abs(bx),abs(by))
+            baseline_limit=delta*(1+abs(obtain_bias(window,min(cut,len(x))))*np.sqrt(2))+512*np.finfo(float).eps*np.maximum(abs(bx),abs(by))
             dff_limit=delta/abs(by+e)+abs(x+e)*baseline_limit/(abs(by+e)*abs(bx+e))+128*np.finfo(float).eps*np.maximum(1,abs(df))
             propagated=bool(np.all(abs(df-dy)<=dff_limit));curve_pass=raw_pass and fixed['passed'] and same_anchors and propagated
             curves.append(dict(channel=channel,index=i,passed=curve_pass,pixels=n,raw_single_forward_bound=raw_pass,

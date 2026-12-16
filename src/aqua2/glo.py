@@ -47,5 +47,5 @@ def global_detect(delta,original,local_events,options,spatial_mask=None,*,progre
     active=ac_detect(residual,opts,spatial_mask,channel=1)
     temporal=temporal_from_stage3(dict(dF1=residual,datOrg1=original,activeRegions1=active,opts=opts),progress=progress)["channel1"]
     if opts.get("needSpa",True):result=se_to_events_top(residual,temporal,opts,progress=progress)
-    else:result={"evt":temporal["seLst"],"datR":np.empty((0,0)),"riseLst":[],"opts":opts}
+    else:result={"evt":temporal["seLst"],"datR":np.full(delta.shape,255,np.uint8),"riseLst":[],"opts":opts}
     return result

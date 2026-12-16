@@ -25,7 +25,7 @@ def main():
     processing.add_argument("--variable")
     processing.add_argument("--mask",type=Path)
     processing.add_argument("--saved-result",action="store_true")
-    processing.add_argument("--gui-median",action="store_true",help="Enable the GUI median step; batch default omits it")
+    processing.add_argument("--gui-median",action="store_true",help="Compatibility flag; medSmo now controls median filtering in GUI and batch")
     processing.add_argument("--frames",help="Zero-based frame slice, e.g. 0:100")
     detection = commands.add_parser("detect",help="Run preprocessing, temporal/spatial segmentation and optional global detection")
     for action in processing._actions:
@@ -124,8 +124,8 @@ def main():
         project=import_saved_project(args.input,args.output,cfu_file=args.cfu_file,embed_external=args.embed_movie)
         print(json.dumps({'project':str(project.path),**project.summary()}));return 0
     if args.command=="cfu":
-        from .cfu import cfu_from_saved_result,cfu_mat_payload,default_options
-        settings=default_options()
+        from .cfu import cfu_from_saved_result,cfu_mat_payload,options_from_detection
+        settings=options_from_detection(read_mat(args.input,["res/opts"])["res/opts"])
         if args.options:
             settings=json.loads(args.options.read_text(encoding='utf-8')) if args.options.suffix.lower()=='.json' else read_mat(args.options,['cfuOpts'])['cfuOpts']
         if args.max_distance is not None:settings['cfuAnalysis']['maxDist']=args.max_distance

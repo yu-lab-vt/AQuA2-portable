@@ -121,6 +121,7 @@ def basic_features(mask,resolution):
 
 def get_features(original,events,options):
     opts=scalar_options(options);shape=original.shape;spatial=int(np.prod(shape[:3]));time=shape[3];n=len(events)
+    cut=min(opts["cut"],time)
     data=np.asarray(original,np.float32,order="F");labels=np.zeros(shape,np.uint16,order="F")
     for i,p in enumerate(events):labels.ravel(order="F")[p]=min(i+1,65535)
     imputed=data.copy(order="F");imputed[labels>0]=np.nan;imputed=impute_mov(imputed.reshape((spatial,time),order="F"));vectors=data.reshape((spatial,time),order="F")
@@ -133,8 +134,8 @@ def get_features(original,events,options):
         value_range=opts["maxValueDat"]-opts["minValueDat"]
         raw=(indexed_spatial_mean(vectors[pixels,:]).astype(float)*value_range).astype(np.float32)+np.float32(opts["minValueDat"])
         noise=avg_dat_noise_est(raw,pixels,opts)
-        bias=np.float32(obtain_bias(opts["movAvgWin"],opts["cut"])*float(noise))
-        baseline=curve_baseline(raw,opts["movAvgWin"],opts["cut"]).astype(np.float32)-bias
+        bias=np.float32(obtain_bias(opts["movAvgWin"],cut)*float(noise))
+        baseline=curve_baseline(raw,opts["movAvgWin"],cut).astype(np.float32)-bias
         df=raw-baseline;dff=df/(baseline+np.float32(1e-4))
         sigma=max(1e-4,np.sqrt(mean_spatial(np.diff(dff)**2)/np.float32(2)));maximum=dff[window].max()
         # omitnan is needed only for entirely imputed pixel rows; normal rows

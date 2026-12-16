@@ -9,10 +9,11 @@ def read_preset(path: str | Path, preset: int = 1, *, include_cfu=False) -> dict
         raise ValueError("preset must be a positive integer")
     with Path(path).open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        column = f"Preset{preset}"
-        if column not in (reader.fieldnames or []):
-            column = f"File{preset}"
-        if column not in (reader.fieldnames or []):
+        candidates = [f"Preset{preset}", f"File{preset}"]
+        if preset == 1:
+            candidates.extend(["Value", "Default"])
+        column = next((key for key in candidates if key in (reader.fieldnames or [])), None)
+        if column is None:
             raise ValueError(f"Missing Preset{preset}/File{preset} column")
         values = {}
         for row in reader:
@@ -23,6 +24,9 @@ def read_preset(path: str | Path, preset: int = 1, *, include_cfu=False) -> dict
             if not key or key in values:
                 raise ValueError(f"Missing or duplicate parameter: {key!r}")
             values[key] = float(row[column])
+    # Older batch CSVs predate these rows; explicit values always take precedence.
+    for key in ("whetherExtend", "propMetric", "networkFeatures"):
+        values.setdefault(key, 1.0)
     return values
 
 

@@ -46,7 +46,7 @@ def input_options(source,config):
     if config.get('saved_result'):
         opts=scalar_options(read_mat(source,['res/opts'])['res/opts'])
     else:
-        opts=read_preset(config.get('parameters') or Path(__file__).with_name('data')/'parameters_for_batch.csv',int(config.get('preset',1)))
+        opts=read_preset(config.get('parameters') or Path(__file__).with_name('data')/'parameters_for_batch.csv',int(config.get('preset',1)),include_cfu=True)
     return {**opts,**scalar_options(config.get('options',{}))}
 
 
@@ -68,8 +68,8 @@ def load_input(source,config=None,*,progress=None):
         config['saved_result']=is_saved_input(source)
     identity=_file_identity(source);opts=input_options(source,config);movies={}
     if not config.get('cfu_settings'):
-        from .config import read_parameter_bundle
-        _,config['cfu_settings']=read_parameter_bundle(config.get('parameters') or Path(__file__).with_name('data')/'parameters_for_batch.csv',int(config.get('preset',1)))
+        from .cfu import options_from_detection
+        config['cfu_settings']=options_from_detection(opts)
     sources=[source]
     if config.get('saved_result'):
         sources=[source] if bool(opts['singleChannel']) else [source,source]
