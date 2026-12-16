@@ -19,7 +19,6 @@ jobs:
       contents: write
     env:
       RELEASE_TAG: ${{ github.ref_name }}
-      NUMBA_CACHE_DIR: ${{ runner.temp }}\aqua2-numba
     steps:
       - uses: actions/checkout@v4
         with:

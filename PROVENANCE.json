@@ -311,7 +311,7 @@
     },
     {
       "path": "native/vendor/LICENSE",
-      "sha256": "189b1af95d661151e054cea10c91b3d754e4de4d3fecfb074c1fb29476f7167b"
+      "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
     },
     {
       "path": "native/vendor/types_BILCO.h",
@@ -343,7 +343,7 @@
     },
     {
       "path": ".github/workflows/release.yml",
-      "sha256": "c0e3934d15d36528981dc841da27f8d77b6be93cea181e3d4dc78e5f3f19c8b5"
+      "sha256": "76a9d44bdc7652a198ffe3e2bcd13d96ec4b6599d38acee7de9919f78c2d7f84"
     }
   ],
   "license": "GPL-3.0-only",
